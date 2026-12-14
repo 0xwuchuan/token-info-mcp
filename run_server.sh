@@ -1,5 +1,4 @@
 #!/bin/bash
-cd /Users/khoowuchuan/Documents/code/token-info
-source venv/bin/activate
+cd "$(dirname "$0")" || exit 1
 export PATH="/Users/khoowuchuan/.foundry/bin:$PATH"
-python token_info_server.py
+uv run python token_info_server.py

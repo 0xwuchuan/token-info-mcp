@@ -29,6 +29,7 @@ A Model Context Protocol (MCP) server that provides comprehensive token smart co
 ## Prerequisites
 
 - **Python 3.10+**
+- **uv** - Install from [Astral’s instructions](https://docs.astral.sh/uv/getting-started/installation/)
 - **Foundry** - Install from [getfoundry.sh](https://getfoundry.sh/)
 - **Etherscan API Key** - Get from [etherscan.io](https://etherscan.io/apis)
 
@@ -42,8 +43,12 @@ A Model Context Protocol (MCP) server that provides comprehensive token smart co
 
 2. **Install dependencies**
    ```bash
-   pip install -r requirements.txt
+   uv sync
    ```
+
+   Dependencies are declared in `pyproject.toml` and locked in `uv.lock`; these replace
+   `requirements.txt`. `uv sync` creates `.venv` and includes development tools.
+   A uv constraint keeps MCP below 2 because this server uses the v1 `FastMCP` API.
 
 3. **Set up environment variables**
    Create a `.env` file:
@@ -70,7 +75,7 @@ A Model Context Protocol (MCP) server that provides comprehensive token smart co
 ### Running the Server
 
 ```bash
-python token_info_server.py
+uv run python token_info_server.py
 ```
 
 ### Claude Desktop Integration
@@ -87,8 +92,8 @@ python token_info_server.py
    {
      "mcpServers": {
        "token-info": {
-         "command": "python",
-         "args": ["/absolute/path/to/token_info_server.py"]
+         "command": "uv",
+         "args": ["--directory", "/absolute/path/to/token-info-mcp", "run", "python", "token_info_server.py"]
        }
      }
    }
@@ -196,40 +201,19 @@ get_contract_roles(
 
 ## Testing
 
-There are several ways to test this MCP server:
+No automated tests exist yet. Run the same offline checks used by CI:
 
-### 1. Direct Testing
 ```bash
-# Test the server directly
-python token_info_server.py
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run python -c "import token_info_server"
 ```
 
-### 2. Claude Desktop Testing
-- Configure the server in Claude Desktop
-- Ask natural language questions about smart contracts
-- Look for the tools icon in Claude Desktop interface
-
-### 3. Unit Testing
-```bash
-# Install test dependencies
-pip install pytest pytest-asyncio
-
-# Run tests
-pytest tests/
-```
-
-### 4. MCP Client Testing
-Use an MCP client library to test the server programmatically:
-
-```python
-import asyncio
-from mcp.client import Client
-
-async def test_server():
-    client = Client()
-    # Connect to server via stdio
-    # Call tools and verify responses
-```
+The import smoke check does not start the server or call blockchain APIs.
+When tests are added, run them with `uv run pytest`. Currently that command
+reports no tests collected (exit code 5).
 
 ## Troubleshooting
 
